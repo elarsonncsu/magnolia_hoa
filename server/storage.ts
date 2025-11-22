@@ -39,6 +39,7 @@ import { eq, and, desc } from "drizzle-orm";
 export interface IStorage {
   // User operations
   getUser(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   
   // Community operations
@@ -90,6 +91,11 @@ export class DatabaseStorage implements IStorage {
   // User operations
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
     return user;
   }
 
@@ -152,7 +158,7 @@ export class DatabaseStorage implements IStorage {
     // Note: For tenant, we'd need another join. For MVP, we'll return null for tenant
     return results.map(r => ({
       ...r.unit,
-      owner: r.owner.id ? r.owner : null,
+      owner: r.owner && r.owner.id ? r.owner : null,
       tenant: null, // MVP: no tenant support yet
     }));
   }

@@ -1,5 +1,7 @@
 import * as client from "openid-client";
 import { Strategy, type VerifyFunction } from "openid-client/passport";
+import LocalStrategy from "passport-local";
+import bcrypt from "bcryptjs";
 
 import passport from "passport";
 import session from "express-session";
@@ -131,8 +133,88 @@ export async function setupAuth(app: Express) {
     }
   };
 
-  passport.serializeUser((user: Express.User, cb) => cb(null, user));
-  passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+  // Setup local strategy for email/password auth
+  passport.use(new LocalStrategy.Strategy(
+    { usernameField: "email" },
+    async (email, password, done) => {
+      try {
+        const user = await storage.getUserByEmail(email);
+        if (!user || !user.password) {
+          return done(null, false, { message: "Invalid email or password" });
+        }
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+          return done(null, false, { message: "Invalid email or password" });
+        }
+        return done(null, { id: user.id, email: user.email });
+      } catch (error) {
+        return done(error);
+      }
+    }
+  ));
+
+  passport.serializeUser((user: any, cb) => {
+    if (user.id) {
+      cb(null, { id: user.id, type: "local" });
+    } else {
+      cb(null, user);
+    }
+  });
+
+  passport.deserializeUser(async (user: any, cb) => {
+    try {
+      if (user.type === "local") {
+        const dbUser = await storage.getUser(user.id);
+        cb(null, { id: dbUser?.id, email: dbUser?.email, type: "local" });
+      } else {
+        cb(null, user);
+      }
+    } catch (error) {
+      cb(error);
+    }
+  });
+
+  // Local authentication endpoints
+  app.post("/api/auth/signup", async (req, res) => {
+    try {
+      const { email, password, firstName, lastName } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password required" });
+      }
+
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(409).json({ message: "Email already in use" });
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const communityId = await ensureDefaultCommunity();
+
+      const newUser = await storage.upsertUser({
+        email,
+        password: hashedPassword,
+        firstName,
+        lastName,
+        communityId,
+        role: "resident",
+      });
+
+      // Log them in
+      req.login({ id: newUser.id, email: newUser.email, type: "local" }, (err) => {
+        if (err) return res.status(500).json({ message: "Login failed" });
+        res.json({ success: true, user: newUser });
+      });
+    } catch (error) {
+      console.error("Signup error:", error);
+      res.status(500).json({ message: "Signup failed" });
+    }
+  });
+
+  app.post("/api/auth/login", passport.authenticate("local"), (req, res) => {
+    const user = req.user as any;
+    res.json({ success: true, user: { id: user.id, email: user.email } });
+  });
 
   app.get("/api/login", (req, res, next) => {
     ensureStrategy(req.hostname);
@@ -152,12 +234,7 @@ export async function setupAuth(app: Express) {
 
   app.get("/api/logout", (req, res) => {
     req.logout(() => {
-      res.redirect(
-        client.buildEndSessionUrl(config, {
-          client_id: process.env.REPL_ID!,
-          post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
-        }).href
-      );
+      res.redirect("/");
     });
   });
 }
@@ -165,7 +242,17 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  // Handle local auth (no expires_at)
+  if (user.type === "local") {
+    return next();
+  }
+
+  // Handle OIDC auth with token refresh
+  if (!user.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 

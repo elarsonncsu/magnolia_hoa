@@ -64,7 +64,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         pendingRequests: requests.filter(r => r.status === "submitted" || r.status === "in_progress").length,
         openViolations: violations.filter(v => v.status === "open").length,
         pendingArc: arcRequests.filter(a => a.status === "pending").length,
-        recentActivity: requests.filter(r => new Date(r.createdAt) > weekAgo).length,
+        recentActivity: requests.filter(r => r.createdAt && new Date(r.createdAt) > weekAgo).length,
       });
     } catch (error) {
       console.error("Error fetching stats:", error);
