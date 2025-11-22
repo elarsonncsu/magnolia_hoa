@@ -15,15 +15,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
+  // Helper to get user ID from both OIDC and local auth sessions
+  const getUserId = (req: any): string | null => {
+    if (req.user?.type === "local") {
+      return req.user.id;
+    } else if (req.user?.claims?.sub) {
+      return req.user.claims.sub;
+    }
+    return null;
+  };
+
   // Auth routes
   app.get('/api/auth/user', async (req: any, res) => {
     try {
       // Allow unauthenticated access - return null if not logged in
-      if (!req.isAuthenticated() || !req.user?.claims?.sub) {
+      if (!req.isAuthenticated()) {
         return res.json(null);
       }
 
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.json(null);
+      }
+
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
@@ -44,7 +58,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin Stats
   app.get("/api/admin/stats", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
@@ -75,7 +89,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin Inbox (all requests)
   app.get("/api/admin/requests", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
@@ -97,7 +111,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin Violations
   app.get("/api/admin/violations", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
@@ -115,7 +129,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/violations", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
@@ -144,7 +158,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin ARC
   app.get("/api/admin/arc", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
@@ -163,7 +177,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin Announcements
   app.post("/api/admin/announcements", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
@@ -189,7 +203,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin Documents
   app.post("/api/admin/documents", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
@@ -217,7 +231,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin Units/Directory
   app.get("/api/admin/units", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
@@ -236,7 +250,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin Community Settings
   app.get("/api/admin/community", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
@@ -254,7 +268,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/admin/community", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
@@ -273,7 +287,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Resident Requests
   app.get("/api/requests", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const requests = await storage.getRequestsByUser(userId);
       res.json(requests);
     } catch (error) {
@@ -284,7 +298,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/requests", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       const communityId = await getUserCommunity(userId);
       
@@ -316,7 +330,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Resident Violations
   app.get("/api/violations", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const violations = await storage.getViolationsByUser(userId);
       res.json(violations);
     } catch (error) {
@@ -328,7 +342,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Resident ARC
   app.get("/api/arc", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const arcRequests = await storage.getArcRequestsByUser(userId);
       res.json(arcRequests);
     } catch (error) {
@@ -339,7 +353,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/arc", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       const communityId = await getUserCommunity(userId);
       
@@ -364,7 +378,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Announcements (shared between admin and residents)
   app.get("/api/announcements", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const communityId = await getUserCommunity(userId);
       const announcements = await storage.getAnnouncementsByCommunity(communityId);
       res.json(announcements);
@@ -377,7 +391,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Documents (shared between admin and residents)
   app.get("/api/documents", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const communityId = await getUserCommunity(userId);
       const documents = await storage.getDocumentsByCommunity(communityId);
       res.json(documents);
@@ -409,7 +423,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/comments", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const parsed = insertCommentSchema.parse(req.body);
       
       const comment = await storage.createComment({
@@ -427,7 +441,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI Routes
   app.post("/api/ai/draft-violation", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
@@ -449,7 +463,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/ai/draft-announcement", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req)!;
       const user = await storage.getUser(userId);
       
       if (user?.role !== "admin") {
