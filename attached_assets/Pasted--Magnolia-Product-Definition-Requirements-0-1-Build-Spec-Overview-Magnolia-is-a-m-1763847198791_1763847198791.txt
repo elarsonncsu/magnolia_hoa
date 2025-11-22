@@ -1,0 +1,293 @@
+# 🌸 Magnolia — Product Definition & Requirements (0 → 1 Build Spec)
+
+## 🧭 Overview
+Magnolia is a modern, AI-assisted HOA (Homeowners Association) operations platform designed to streamline communication, requests, rule enforcement, announcements, and document sharing between community residents and HOA managers/boards.
+
+Most HOAs — especially small and self-managed communities — rely on email chains, spreadsheets, PDFs, and outdated portals. Magnolia replaces that with a friendly, simple, AI-powered SaaS that focuses on operational workflows, not accounting.
+
+Magnolia has two user roles:
+- **Admin** (Board members, HOA managers)
+- **Resident** (Homeowners, tenants)
+
+The system is structured around **communities** (HOA organizations). A user may belong to one or multiple communities.
+
+---
+
+# 🎯 Primary Goals
+1. Provide an easy, friendly interface for residents to submit requests and access community information.
+2. Give HOA managers a streamlined central hub (“Admin Dashboard”) for communication, violations, ARC reviews, announcements, and documents.
+3. Use AI to save time, reduce drafting effort, classify requests, summarize conversations, and explain rules.
+4. Minimize onboarding friction — Magnolia must work with minimal setup.
+5. Build a scalable SaaS that works for both small self-managed HOAs and professional management companies.
+
+---
+
+# 🌼 Core Value Proposition
+Magnolia makes HOAs:
+- More responsive  
+- More organized  
+- More transparent  
+- More consistent  
+- Less stressful for volunteer boards  
+- More pleasant for residents  
+
+AI removes repetitive work and helps standardize communication without replacing human decisions.
+
+---
+
+# 🧩 High-Level Feature Summary
+
+## Admin Features
+1. Unified Inbox  
+2. Announcements / Community Messaging  
+3. Document Library  
+4. Violations Management  
+5. ARC Requests  
+6. Resident Directory / Units  
+7. Community Settings / Onboarding  
+
+## Resident Features
+1. Submit requests  
+2. View announcements  
+3. Access documents  
+4. View/respond to violations  
+5. Submit ARC requests  
+6. Manage profile  
+
+## AI Features
+1. Draft violation notices  
+2. Draft announcements  
+3. Summarize message threads  
+4. Explain rules in simple terms  
+5. Classify requests  
+6. Summarize documents  
+
+---
+
+# 🧵 Detailed Functional Requirements
+
+## 1. Admin Dashboards
+
+### 1.1 Unified Inbox
+A consolidated list of resident requests:
+- Maintenance  
+- General questions  
+- Violation reports  
+- ARC submissions  
+
+Admin can:
+- View request details  
+- Respond  
+- Change status  
+- Assign categories  
+- View timeline  
+
+**AI Support:** classify requests, summarize long threads, draft replies.
+
+---
+
+### 1.2 Announcements
+Admins create announcements with:
+- Title  
+- Message body  
+- Attachments  
+- Post to the resident feed  
+
+**AI Support:** draft announcements from bullet points, improve tone.
+
+---
+
+### 1.3 Document Library
+Repository of important community documents.
+
+Admins:
+- Upload files  
+- Categorize  
+- Add descriptions  
+
+Residents:
+- View / download  
+
+**AI Support:** summarize documents, explain rule text.
+
+---
+
+### 1.4 Violations
+Admins:
+- Create violations  
+- Add unit + resident  
+- Describe issue  
+- Upload photos  
+- Send notice  
+- Update status  
+
+Residents:
+- View notices  
+- Respond  
+- Mark resolved  
+
+**AI Support:** draft violation letters, explain rules.
+
+---
+
+### 1.5 ARC Requests
+Residents submit home modification requests.
+
+Admins:
+- Review  
+- Approve/deny  
+- Request more info  
+
+**AI Support:** summarize ARC submissions, draft approval/denial messages.
+
+---
+
+### 1.6 Directory & Units
+Admins:
+- Manage residents  
+- Assign units  
+- Mark owner/tenant status  
+
+---
+
+### 1.7 Community Settings
+Admins configure:
+- Community name  
+- Address  
+- Logo  
+- Roles  
+- Invitations  
+
+---
+
+# 2. Resident Portal
+
+### 2.1 Submit Requests
+Residents provide:
+- Title  
+- Description  
+- Type (AI can classify)  
+- Photos  
+
+View:
+- Status  
+- Timeline  
+- Admin responses  
+
+---
+
+### 2.2 Announcements Feed
+Residents browse announcements and details.
+
+---
+
+### 2.3 Document Access
+Access all key community documents.
+
+---
+
+### 2.4 Violations
+Residents can:
+- View violations  
+- Respond  
+- Add photos  
+- Ask clarifying questions  
+
+---
+
+### 2.5 ARC Requests
+Residents:
+- Submit ARC  
+- Upload files  
+- Track approval  
+
+---
+
+### 2.6 Profile
+Residents:
+- Update name  
+- Phone  
+- Email  
+
+---
+
+# 🤖 AI Requirements
+
+### Admin AI
+- Draft violation notices  
+- Draft announcements  
+- Summarize conversations  
+- Explain rules  
+- Classify requests  
+
+### Resident AI
+- Explain rules  
+- Summaries for documents  
+
+---
+
+# 🚀 MVP Requirements
+
+### Included
+- Admin dashboard  
+- Resident dashboard  
+- Requests  
+- Announcements  
+- Documents  
+- Violations (basic)  
+- ARC (basic)  
+- Directory  
+- Simple onboarding  
+- AI drafting + classification  
+- AI rule explanation  
+
+### Excluded (Future)
+- Payments  
+- Vendor management  
+- Calendar  
+- Scheduling  
+- SMS/email automation  
+
+---
+
+# 🌱 Future Enhancements
+- Multi-community dashboards  
+- Vendor directory  
+- Work order scheduling  
+- Automated reports  
+- Messaging automation  
+- Community website builder  
+- Payment integrations  
+
+---
+
+# 🧨 Problems Magnolia Solves
+- Email chaos  
+- Lost requests  
+- Hard-to-understand rules  
+- Manual drafting workload  
+- Inconsistent violation notices  
+- Poor organizational transparency  
+
+---
+
+# 📈 Business Goals
+- $1–$2 per unit/month  
+- Onboarding < 30 minutes  
+- 40–60% reduction in admin workload  
+- High retention  
+- Viral among management companies  
+
+---
+
+# 🧭 Success Metrics
+- 80% resident adoption in 90 days  
+- 50% faster request responses  
+- 60% drafting workload reduction  
+- <5% monthly churn  
+- Admin satisfaction >4.5/5  
+
+---
+
+# 📘 Conclusion
+Magnolia is a friendly, AI-powered HOA operations platform focused on communication, consistency, and efficiency. Its mission is to radically simplify how HOAs and residents interact by replacing email chaos and outdated portals with a modern, AI-enhanced experience.
