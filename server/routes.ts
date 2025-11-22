@@ -4,6 +4,12 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import * as ai from "./ai";
 import { insertRequestSchema, insertViolationSchema, insertArcRequestSchema, insertAnnouncementSchema, insertDocumentSchema, insertCommentSchema } from "@shared/schema";
+import { z } from "zod";
+
+// Client-side schemas (only fields sent by the client)
+const clientRequestSchema = insertRequestSchema.pick({ title: true, description: true, type: true });
+const clientArcRequestSchema = insertArcRequestSchema.pick({ title: true, description: true });
+const clientViolationSchema = insertViolationSchema.pick({ title: true, description: true, unitId: true, userId: true });
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -117,10 +123,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const communityId = await getUserCommunity(userId);
-      const parsed = insertViolationSchema.parse(req.body);
+      // Validate client-sent fields (admin provides title, description, userId, unitId)
+      const parsed = clientViolationSchema.parse(req.body);
       
       const violation = await storage.createViolation({
-        ...parsed,
+        title: parsed.title,
+        description: parsed.description,
+        userId: parsed.userId,
+        unitId: parsed.unitId,
         communityId,
       });
 
@@ -278,7 +288,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUser(userId);
       const communityId = await getUserCommunity(userId);
       
-      const parsed = insertRequestSchema.parse(req.body);
+      // Only validate client-sent fields
+      const parsed = clientRequestSchema.parse(req.body);
       
       // Use AI to classify if type is not provided or is "other"
       let type = parsed.type;
@@ -287,11 +298,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const request = await storage.createRequest({
-        ...parsed,
+        title: parsed.title,
+        description: parsed.description,
         type,
         communityId,
         userId,
-        unitId: user?.unitId || null,
+        unitId: null, // TODO: Look up user's unit from units table
       });
 
       res.json(request);
@@ -331,13 +343,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUser(userId);
       const communityId = await getUserCommunity(userId);
       
-      const parsed = insertArcRequestSchema.parse(req.body);
+      // Only validate client-sent fields
+      const parsed = clientArcRequestSchema.parse(req.body);
       
       const arcRequest = await storage.createArcRequest({
-        ...parsed,
+        title: parsed.title,
+        description: parsed.description,
         communityId,
         userId,
-        unitId: user?.unitId || null,
+        unitId: null, // TODO: Look up user's unit from units table
       });
 
       res.json(arcRequest);
