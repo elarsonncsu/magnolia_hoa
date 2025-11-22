@@ -23,7 +23,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 const requestFormSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   description: z.string().min(10, "Description must be at least 10 characters"),
-  type: z.string().min(1, "Please select a type"),
+  type: z.string().optional().default("general"),
 });
 
 type RequestFormData = z.infer<typeof requestFormSchema>;
@@ -48,7 +48,7 @@ export default function ResidentRequests() {
     defaultValues: {
       title: "",
       description: "",
-      type: "",
+      type: "general",
     },
   });
 

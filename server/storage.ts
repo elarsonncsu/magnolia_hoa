@@ -40,6 +40,8 @@ export interface IStorage {
   
   // Community operations
   getCommunity(id: string): Promise<Community | undefined>;
+  getCommunities(): Promise<Community[]>;
+  createCommunity(community: InsertCommunity): Promise<Community>;
   updateCommunity(id: string, data: Partial<InsertCommunity>): Promise<Community>;
   
   // Unit operations
@@ -107,6 +109,15 @@ export class DatabaseStorage implements IStorage {
   async getCommunity(id: string): Promise<Community | undefined> {
     const [community] = await db.select().from(communities).where(eq(communities.id, id));
     return community;
+  }
+
+  async getCommunities(): Promise<Community[]> {
+    return await db.select().from(communities);
+  }
+
+  async createCommunity(community: InsertCommunity): Promise<Community> {
+    const [newCommunity] = await db.insert(communities).values(community).returning();
+    return newCommunity;
   }
 
   async updateCommunity(id: string, data: Partial<InsertCommunity>): Promise<Community> {

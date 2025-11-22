@@ -140,35 +140,33 @@ export default function AdminInbox() {
           </Card>
         ) : (
           filteredRequests.map((request) => (
-            <Link key={request.id} href={`/admin/requests/${request.id}`}>
-              <Card className="hover-elevate active-elevate-2 cursor-pointer" data-testid={`request-card-${request.id}`}>
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between gap-4 flex-wrap">
-                    <div className="flex-1 space-y-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-semibold text-lg">{request.title}</h3>
-                        <StatusBadge status={request.status} />
-                        <Badge variant="outline" className="text-xs">
-                          {request.type.replace("_", " ")}
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {request.description}
-                      </p>
-                      <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
-                        <span>
-                          {request.user.firstName} {request.user.lastName}
-                        </span>
-                        {request.unit && <span>{request.unit.address}</span>}
-                        <span>
-                          {formatDistanceToNow(new Date(request.createdAt), { addSuffix: true })}
-                        </span>
-                      </div>
+            <Card key={request.id} data-testid={`request-card-${request.id}`}>
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between gap-4 flex-wrap">
+                  <div className="flex-1 space-y-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-semibold text-lg">{request.title}</h3>
+                      <StatusBadge status={request.status} />
+                      <Badge variant="outline" className="text-xs">
+                        {request.type.replace("_", " ")}
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {request.description}
+                    </p>
+                    <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
+                      <span>
+                        Submitted by: {request.user.firstName} {request.user.lastName}
+                      </span>
+                      {request.unit && <span>Unit: {request.unit.address}</span>}
+                      <span>
+                        {formatDistanceToNow(new Date(request.createdAt), { addSuffix: true })}
+                      </span>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            </Link>
+                </div>
+              </CardContent>
+            </Card>
           ))
         )}
       </div>

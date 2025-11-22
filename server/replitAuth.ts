@@ -50,16 +50,46 @@ function updateUserSession(
   user.expires_at = user.claims?.exp;
 }
 
+// Ensure a default community exists for testing/MVP
+let defaultCommunityId: string | null = null;
+async function ensureDefaultCommunity() {
+  if (!defaultCommunityId) {
+    const communities = await storage.getCommunities();
+    if (communities.length === 0) {
+      const community = await storage.createCommunity({
+        name: "Default Community",
+        address: "123 Main St",
+      });
+      defaultCommunityId = community.id;
+    } else {
+      defaultCommunityId = communities[0].id;
+    }
+  }
+  return defaultCommunityId;
+}
+
 async function upsertUser(
   claims: any,
 ) {
-  await storage.upsertUser({
+  // Ensure default community exists
+  const communityId = await ensureDefaultCommunity();
+  
+  // Support role from OIDC claims for testing
+  const userData: any = {
     id: claims["sub"],
     email: claims["email"],
     firstName: claims["first_name"],
     lastName: claims["last_name"],
     profileImageUrl: claims["profile_image_url"],
-  });
+    communityId,
+  };
+  
+  // If role is provided in claims (for testing), use it
+  if (claims["role"]) {
+    userData.role = claims["role"];
+  }
+  
+  await storage.upsertUser(userData);
 }
 
 export async function setupAuth(app: Express) {

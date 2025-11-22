@@ -57,6 +57,8 @@ function Router() {
           {/* Admin Routes */}
           <Route path="/" component={AdminDashboard} />
           <Route path="/admin" component={AdminDashboard} />
+          <Route path="/admin/dashboard" component={AdminDashboard} />
+          <Route path="/admin/requests" component={AdminInbox} />
           <Route path="/admin/inbox" component={AdminInbox} />
           <Route path="/admin/violations" component={AdminViolations} />
           <Route path="/admin/arc" component={AdminArc} />
