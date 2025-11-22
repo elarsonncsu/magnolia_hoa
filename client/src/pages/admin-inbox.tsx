@@ -7,26 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/status-badge";
-import { Search, Filter } from "lucide-react";
+import { Search } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
-
-type Request = {
-  id: string;
-  title: string;
-  description: string;
-  type: string;
-  status: string;
-  createdAt: string;
-  user: {
-    firstName: string | null;
-    lastName: string | null;
-  };
-  unit?: {
-    address: string;
-  };
-};
+import type { RequestWithRelations } from "@shared/schema";
 
 export default function AdminInbox() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -35,7 +19,7 @@ export default function AdminInbox() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
 
-  const { data: requests = [], isLoading } = useQuery<Request[]>({
+  const { data: requests = [], isLoading } = useQuery<RequestWithRelations[]>({
     queryKey: ["/api/admin/requests"],
     enabled: !authLoading && isAuthenticated,
   });

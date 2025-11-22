@@ -155,7 +155,7 @@ export default function ResidentRequests() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Type</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
+                      <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-request-type">
                             <SelectValue placeholder="Select request type" />
@@ -211,7 +211,11 @@ export default function ResidentRequests() {
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={createRequestMutation.isPending} data-testid="button-submit-request">
+                  <Button 
+                    type="submit" 
+                    disabled={createRequestMutation.isPending} 
+                    data-testid="button-submit-request"
+                  >
                     {createRequestMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Submit Request
                   </Button>

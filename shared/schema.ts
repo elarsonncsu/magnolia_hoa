@@ -346,3 +346,19 @@ export type Comment = typeof comments.$inferSelect;
 
 export type InsertAttachment = z.infer<typeof insertAttachmentSchema>;
 export type Attachment = typeof attachments.$inferSelect;
+
+// Relation types for admin views
+export type RequestWithRelations = Request & {
+  user: User;
+  unit: Unit | null;
+};
+
+export type ViolationWithRelations = Violation & {
+  user: User;
+  unit: Unit;
+};
+
+export type ArcRequestWithRelations = ArcRequest & {
+  user: User;
+  unit: Unit | null;
+};

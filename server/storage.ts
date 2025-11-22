@@ -29,6 +29,9 @@ import {
   type InsertComment,
   type Attachment,
   type InsertAttachment,
+  type RequestWithRelations,
+  type ViolationWithRelations,
+  type ArcRequestWithRelations,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
@@ -49,20 +52,20 @@ export interface IStorage {
   createUnit(unit: InsertUnit): Promise<Unit>;
   
   // Request operations
-  getRequestsByUser(userId: string): Promise<Request[]>;
-  getRequestsByCommunity(communityId: string): Promise<Request[]>;
+  getRequestsByUser(userId: string): Promise<RequestWithRelations[]>;
+  getRequestsByCommunity(communityId: string): Promise<RequestWithRelations[]>;
   createRequest(request: InsertRequest): Promise<Request>;
   updateRequestStatus(id: string, status: string): Promise<Request>;
   
   // Violation operations
-  getViolationsByUser(userId: string): Promise<Violation[]>;
-  getViolationsByCommunity(communityId: string): Promise<Violation[]>;
+  getViolationsByUser(userId: string): Promise<ViolationWithRelations[]>;
+  getViolationsByCommunity(communityId: string): Promise<ViolationWithRelations[]>;
   createViolation(violation: InsertViolation): Promise<Violation>;
   updateViolationStatus(id: string, status: string): Promise<Violation>;
   
   // ARC operations
-  getArcRequestsByUser(userId: string): Promise<ArcRequest[]>;
-  getArcRequestsByCommunity(communityId: string): Promise<ArcRequest[]>;
+  getArcRequestsByUser(userId: string): Promise<ArcRequestWithRelations[]>;
+  getArcRequestsByCommunity(communityId: string): Promise<ArcRequestWithRelations[]>;
   createArcRequest(arcRequest: InsertArcRequest): Promise<ArcRequest>;
   updateArcRequestStatus(id: string, status: string, adminNotes?: string): Promise<ArcRequest>;
   
@@ -160,7 +163,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Request operations
-  async getRequestsByUser(userId: string): Promise<any[]> {
+  async getRequestsByUser(userId: string): Promise<RequestWithRelations[]> {
     const results = await db
       .select({
         request: requests,
@@ -168,7 +171,7 @@ export class DatabaseStorage implements IStorage {
         unit: units,
       })
       .from(requests)
-      .leftJoin(users, eq(requests.userId, users.id))
+      .innerJoin(users, eq(requests.userId, users.id))
       .leftJoin(units, eq(requests.unitId, units.id))
       .where(eq(requests.userId, userId))
       .orderBy(desc(requests.createdAt));
@@ -180,7 +183,7 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  async getRequestsByCommunity(communityId: string): Promise<any[]> {
+  async getRequestsByCommunity(communityId: string): Promise<RequestWithRelations[]> {
     const results = await db
       .select({
         request: requests,
@@ -188,7 +191,7 @@ export class DatabaseStorage implements IStorage {
         unit: units,
       })
       .from(requests)
-      .leftJoin(users, eq(requests.userId, users.id))
+      .innerJoin(users, eq(requests.userId, users.id))
       .leftJoin(units, eq(requests.unitId, units.id))
       .where(eq(requests.communityId, communityId))
       .orderBy(desc(requests.createdAt));
@@ -215,7 +218,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Violation operations
-  async getViolationsByUser(userId: string): Promise<any[]> {
+  async getViolationsByUser(userId: string): Promise<ViolationWithRelations[]> {
     const results = await db
       .select({
         violation: violations,
@@ -223,8 +226,8 @@ export class DatabaseStorage implements IStorage {
         unit: units,
       })
       .from(violations)
-      .leftJoin(users, eq(violations.userId, users.id))
-      .leftJoin(units, eq(violations.unitId, units.id))
+      .innerJoin(users, eq(violations.userId, users.id))
+      .innerJoin(units, eq(violations.unitId, units.id))
       .where(eq(violations.userId, userId))
       .orderBy(desc(violations.createdAt));
     
@@ -235,7 +238,7 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  async getViolationsByCommunity(communityId: string): Promise<any[]> {
+  async getViolationsByCommunity(communityId: string): Promise<ViolationWithRelations[]> {
     const results = await db
       .select({
         violation: violations,
@@ -243,8 +246,8 @@ export class DatabaseStorage implements IStorage {
         unit: units,
       })
       .from(violations)
-      .leftJoin(users, eq(violations.userId, users.id))
-      .leftJoin(units, eq(violations.unitId, units.id))
+      .innerJoin(users, eq(violations.userId, users.id))
+      .innerJoin(units, eq(violations.unitId, units.id))
       .where(eq(violations.communityId, communityId))
       .orderBy(desc(violations.createdAt));
     
@@ -270,7 +273,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // ARC operations
-  async getArcRequestsByUser(userId: string): Promise<any[]> {
+  async getArcRequestsByUser(userId: string): Promise<ArcRequestWithRelations[]> {
     const results = await db
       .select({
         arcRequest: arcRequests,
@@ -278,7 +281,7 @@ export class DatabaseStorage implements IStorage {
         unit: units,
       })
       .from(arcRequests)
-      .leftJoin(users, eq(arcRequests.userId, users.id))
+      .innerJoin(users, eq(arcRequests.userId, users.id))
       .leftJoin(units, eq(arcRequests.unitId, units.id))
       .where(eq(arcRequests.userId, userId))
       .orderBy(desc(arcRequests.createdAt));
@@ -290,7 +293,7 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  async getArcRequestsByCommunity(communityId: string): Promise<any[]> {
+  async getArcRequestsByCommunity(communityId: string): Promise<ArcRequestWithRelations[]> {
     const results = await db
       .select({
         arcRequest: arcRequests,
@@ -298,7 +301,7 @@ export class DatabaseStorage implements IStorage {
         unit: units,
       })
       .from(arcRequests)
-      .leftJoin(users, eq(arcRequests.userId, users.id))
+      .innerJoin(users, eq(arcRequests.userId, users.id))
       .leftJoin(units, eq(arcRequests.unitId, units.id))
       .where(eq(arcRequests.communityId, communityId))
       .orderBy(desc(arcRequests.createdAt));
